@@ -66,24 +66,27 @@ numerical_jacobian <- function(fun,theta) {
 
 readLocal <- TRUE
 series <- c("A794RX0Q048SBEA","DTB3","DGS10","CPIAUCSL")
-data_paths <- c(file.path(script_dir,"..","0-input","data"),
-                file.path(script_dir,"..","Data"),file.path(getwd(),"Data"),
+input_dir <- file.path(script_dir,"..","..","0-input")
+data_paths <- c(file.path(input_dir,"01-praticum"),
+                list.dirs(input_dir,recursive=FALSE),
+                file.path(script_dir,"..","..","Data"),file.path(getwd(),"Data"),
                 file.path(getwd(),"Brazil_2026","Data"))
-dataPath <- data_paths[file.exists(file.path(data_paths,paste0(series[1],".csv")))][1]
 # Consumption per capita gives g; Treasury yields give returns; CPI gives inflation.
 
 if (readLocal) {
-  if (is.na(dataPath)) stop("Cannot find FRED CSV files in 2-exercises/0-input/data")
-  series_files <- paste0(series,".csv")
-  missing_files <- series_files[!file.exists(file.path(dataPath,series_files))]
+  series_files <- vapply(paste0(series,".csv"),function(filename) {
+    candidates <- file.path(data_paths,filename)
+    candidates[file.exists(candidates)][1]
+  },character(1),USE.NAMES=FALSE)
+  missing_files <- paste0(series[is.na(series_files)],".csv")
   if (length(missing_files)) {
-    stop("Missing FRED CSV files in ",dataPath,": ",paste(missing_files,collapse=", "),
+    stop("Missing FRED CSV files under 2-exercises/0-input/: ",paste(missing_files,collapse=", "),
          call.=FALSE)
   }
-  C <- read_series(file.path(dataPath,paste0(series[1],".csv")))
-  bill <- read_series(file.path(dataPath,paste0(series[2],".csv")))
-  bond <- read_series(file.path(dataPath,paste0(series[3],".csv")))
-  cpi <- read_series(file.path(dataPath,paste0(series[4],".csv")))
+  C <- read_series(series_files[1])
+  bill <- read_series(series_files[2])
+  bond <- read_series(series_files[3])
+  cpi <- read_series(series_files[4])
 } else {
   C <- fred_series(series[1]); bill <- fred_series(series[2])
   bond <- fred_series(series[3]); cpi <- fred_series(series[4])

@@ -29,12 +29,13 @@ file_arg <- grep("^--file=",commandArgs(),value=TRUE)
 source_file <- if (sys.nframe() > 0) sys.frame(1)$ofile else NULL
 script_dir <- if (length(file_arg)) dirname(normalizePath(sub("^--file=","",file_arg))) else
   if (!is.null(source_file)) dirname(normalizePath(source_file)) else getwd()
-data_file <- c(file.path(script_dir,"..","0-input","data","BusEngineCCP_data.csv"),
-               file.path(script_dir,"..","Data","BusEngineCCP_data.csv"),
+data_file <- c(file.path(script_dir,"..","..","0-input","02-praticum","BusEngineCCP_data.csv"),
+               file.path(script_dir,"..","..","0-input","data","BusEngineCCP_data.csv"),
+               file.path(script_dir,"..","..","Data","BusEngineCCP_data.csv"),
                file.path(getwd(),"Data","BusEngineCCP_data.csv"),
                file.path(getwd(),"Brazil_2026","Data","BusEngineCCP_data.csv"))
 data_file <- data_file[file.exists(data_file)][1]
-if (is.na(data_file)) stop("Cannot find BusEngineCCP_data.csv in 2-exercises/0-input/data")
+if (is.na(data_file)) stop("Cannot find BusEngineCCP_data.csv in 2-exercises/0-input/02-praticum")
 data <- read.csv(data_file)
 
 x <- seq(0,18,by=0.9)

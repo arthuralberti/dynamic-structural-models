@@ -1,0 +1,21 @@
+% Computed in R with modelsummary::datasummary from ContinuousChoices_simulated.csv.
+\begin{table}[H]
+  \centering
+  \caption{Descriptive statistics}
+  \label{tab:descriptive-statistics}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+    \toprule
+    Variable & \(N\) & Mean & Std.\ dev. & Min. & Max. \\
+    \midrule
+    Consumption growth \((g_{t+1})\) & \(400\) & \(1.005710\) & \(0.015377\) & \(0.955804\) & \(1.044431\) \\
+    Gross return \((R_{t+1})\)       & \(400\) & \(1.032686\) & \(0.053121\) & \(0.836414\) & \(1.188500\) \\
+    Instrument \((z_t)\)           & \(400\) & \(0.012034\) & \(0.978093\) & \(-2.546881\) & \(2.638707\) \\
+    Second instrument \((z_{2t})\)  & \(400\) & \(0.000000\) & \(1.284296\) & \(-0.954399\) & \(6.008357\) \\
+    \bottomrule
+  \end{tabular*}
+  \par\smallskip
+  \begin{minipage}{\linewidth}
+    \small\justifying
+    \noindent\textit{Notes.} The table uses all \(400\) simulated observations, with no missing values in the four variables. Consumption growth and the gross return are reported as ratios. The second instrument is the centered square of \(z_t\).
+  \end{minipage}
+\end{table}

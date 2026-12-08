@@ -1,0 +1,229 @@
+% Engine: XeLaTeX.
+% From this directory: latexmk -xelatex -synctex=1 -halt-on-error -outdir=.build 01-practicum.tex
+% Copy .build/01-practicum.pdf here after a successful command-line build.
+% The VS Code workspace recipe performs both steps.
+% Style adapted from the preamble of Who Benefits from Benefits?
+\documentclass[letterpaper,12pt]{article}
+
+\usepackage[english]{babel}
+\usepackage{fontspec}
+\setmainfont[
+  BoldFont=texgyrepagella-bold.otf,
+  ItalicFont=texgyrepagella-italic.otf,
+  BoldItalicFont=texgyrepagella-bolditalic.otf
+]{texgyrepagella-regular.otf}
+\usepackage[nohead,margin=1in]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.5em}
+\setlength{\emergencystretch}{1.5em}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf]{caption}
+\captionsetup[figure]{position=top}
+\usepackage{ragged2e}
+\usepackage[final]{microtype}
+\usepackage[dvipsnames,x11names]{xcolor}
+\usepackage{xcolor-material}
+\usepackage{hyperref}
+\hypersetup{
+  hypertexnames=false,
+  colorlinks=true,
+  linkcolor=MaterialPink,
+  citecolor=MaterialBlue,
+  urlcolor=MaterialPink
+}
+
+\title{\Large Practicum 1\\Estimating a Consumption Euler Equation}
+\author{Dynamic Structural Models\\\small FGV EESP Masterclass}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Exercise 1}
+
+\input{exercise-01-descriptive-statistics}
+
+\paragraph{Is the instrument informative about growth?}
+Yes. Figure~\ref{fig:instrument} shows a positive association between \(z_t\) and \(g_{t+1}\), with sample correlation \(0.759\). Both fitted curves increase across the observed range. This shows that the instrument has predictive content for growth. Its validity in the simulation follows from the conditional Euler restriction and the fact that \(z_t\) is observed at time \(t\).
+
+\begin{figure}[H]
+  \centering
+  \caption{Instrument and consumption growth}
+  \label{fig:instrument}
+  \includegraphics[width=0.80\linewidth]{exercise-01-instrument-vs-growth.png}
+  \par\smallskip
+  \begin{minipage}{\linewidth}
+    \small\justifying
+    \noindent\textit{Notes.} Each dot is one simulated observation. The solid blue line is the linear fit and the dashed orange line is the quadratic fit of \(z_t\) on \(g_{t+1}\). Both curves are drawn over the observed range of growth.
+  \end{minipage}
+\end{figure}
+
+\section*{Exercise 2}
+
+Let \(g_{t+1}=C_{t+1}/C_t\), let \(R_{t+1}\) be the gross asset return, and let \(\theta=(\beta,\gamma)^{\mathsf T}\). The stochastic discount factor and the pricing error are
+\begin{align}
+  M_{t+1}(\theta) &= \beta g_{t+1}^{-\gamma}, \label{eq:sdf}\\
+  e_{t+1}(\theta) &= M_{t+1}(\theta)R_{t+1}-1. \label{eq:error}
+\end{align}
+The product \(M_{t+1}R_{t+1}\) values the future payoff from saving one unit of consumption in units of current marginal utility. The \(1\) is the marginal cost of giving up that unit today. At the true parameters \(\theta_0\), the Euler equation sets the expected net gain to zero given the information available at time \(t\).
+\begin{equation}
+  \mathbb E\!\left[e_{t+1}(\theta_0)\mid\mathcal I_t\right]=0.
+  \label{eq:euler}
+\end{equation}
+Taking expectations directly gives \(\mathbb E[e_{t+1}(\theta_0)]=0\). Multiplying by \(z_t\), which is known in \(\mathcal I_t\), and then taking expectations gives \(\mathbb E[z_t e_{t+1}(\theta_0)]=0\).
+
+The sample counterparts and the objective are
+\begin{align}
+  \bar m(\theta)
+  &= \frac{1}{T}\sum_{t=1}^{T}
+  \begin{pmatrix}
+    e_{t+1}(\theta)\\
+    z_t e_{t+1}(\theta)
+  \end{pmatrix}, \label{eq:moments}\\
+  Q(\theta) &= \bar m(\theta)^{\mathsf T}\bar m(\theta)
+  = \bar m_1(\theta)^2+\bar m_2(\theta)^2. \label{eq:objective}
+\end{align}
+The starting values \(\theta_{\mathrm{start}}=(0.95,1)^{\mathsf T}\) give the following sample moments and objective.
+\[
+  \bar m(\theta_{\mathrm{start}})\approx
+  \begin{pmatrix}
+    -0.024769\\
+    \phantom{-}0.010753
+  \end{pmatrix},
+  \qquad
+  Q(\theta_{\mathrm{start}})\approx 0.00072914.
+\]
+The negative first moment means that the discounted payoff is, on average, below the marginal cost. The positive second moment means that the average of the instrument-weighted error is positive. Squaring the two moments makes each deviation contribute positively to the objective.
+
+\paragraph{Where the equations appear in R.}
+Equations~\eqref{eq:sdf} and \eqref{eq:error} are implemented in \texttt{M()} and \texttt{e()}, respectively. Equations~\eqref{eq:moments} and \eqref{eq:objective} are implemented in \texttt{sample\_moments()} and \texttt{Q()}.
+
+\section*{Exercise 3}
+
+The script uses \texttt{nlminb()} to minimize \(Q(\theta)\) starting at \((0.95,1)^{\mathsf T}\). Each objective evaluation calculates the pricing error for every observation, takes the two sample averages, and sums their squares. The optimizer searches over the numerical bounds \(0\leq\beta\leq1\) and \(\gamma\geq0\); the estimates are interior. It converges in \(10\) iterations to
+\[
+  \hat\beta = 0.979726,
+  \qquad
+  \hat\gamma = 2.002090.
+\]
+The fitted moments are approximately \(-1.636\times10^{-12}\) and \(7.091\times10^{-14}\). The objective falls from \(0.00072914\) to \(2.680\times10^{-24}\).
+
+\paragraph{Why is the minimum almost zero?}
+The model is exactly identified here: two sample conditions are used to estimate two parameters. Changing \(\beta\) shifts the level of the discount factor, and changing \(\gamma\) changes its sensitivity to growth. In this sample an interior pair makes both moments essentially zero. This fit uses the same two restrictions that determine the estimates. An additional restriction is needed to test overidentification.
+
+\section*{Exercise 4}
+
+At the estimated parameters, the factor for a particular growth rate is
+\begin{equation}
+  \widehat M(g)=\hat\beta g^{-\hat\gamma},
+  \qquad
+  \frac{\mathrm d\log\widehat M(g)}{\mathrm d\log g}
+  =-\hat\gamma.
+  \label{eq:fitted-sdf}
+\end{equation}
+Since \(\hat\gamma>0\), the curve slopes downward. An extra unit of future consumption has higher marginal utility when future consumption is low. The discount factor assigns more value today to payoffs in those states. The parameter \(\hat\beta\) determines \(\widehat M(1)\), the discount factor when consumption is unchanged. The parameter \(\hat\gamma\) measures relative risk aversion under CRRA and governs the sensitivity of the discount factor to growth. Here a \(1\%\) increase in growth lowers \(\widehat M(g)\) by approximately \(2\%\).
+
+\begin{table}[H]
+  \centering
+  \caption{Fitted discount factors and implied gross returns}
+  \label{tab:sdf}
+  \begin{tabular}{@{}rrr@{}}
+  \toprule
+  Growth \(g\) & Discount factor \(\widehat M(g)\) & Gross return \(1/\widehat M(g)\)\\
+  \midrule
+  \(0.98\) & \(1.020166\) & \(0.980233\)\\
+  \(1.00\) & \(0.979726\) & \(1.020694\)\\
+  \(1.02\) & \(0.941643\) & \(1.061974\)\\
+  \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{What does the reciprocal tell us?}
+Under certainty, fixing \(g\) reduces the Euler condition to \(\widehat M(g)R=1\). Table~\ref{tab:sdf} reports the implied gross return. This is a comparative-static calculation with growth fixed by assumption. A full counterfactual would specify a change in the economic environment and solve for how consumption, uncertainty, and returns respond together.
+
+\begin{figure}[H]
+  \centering
+  \caption{Fitted stochastic discount factor by consumption growth}
+  \label{fig:sdf}
+  \includegraphics[width=0.80\linewidth]{exercise-04-sdf-vs-growth.png}
+  \par\smallskip
+  \begin{minipage}{\linewidth}
+    \small\justifying
+    \noindent\textit{Notes.} The curve evaluates equation~\eqref{eq:fitted-sdf} at the estimates from Exercise~3. Dots mark the three growth values in Table~\ref{tab:sdf}.
+  \end{minipage}
+\end{figure}
+
+\section*{Additional Exercise 1}
+
+The second instrument is \(z_{2t}=z_t^2-\overline{z^2}\), where \(\overline{z^2}\) is the sample mean of the squared instrument. It probes how the pricing error varies with the magnitude of \(z_t\). The supplied CSV already contains this instrument. Define
+\begin{equation}
+  Z_t=(1,z_t,z_{2t})^{\mathsf T},
+  \qquad u_t(\theta)=Z_t e_{t+1}(\theta),
+  \qquad \bar m(\theta)=\frac{1}{T}\sum_{t=1}^{T}u_t(\theta).
+  \label{eq:three-moments}
+\end{equation}
+Here \(\bar m(\theta)\) denotes the expanded moment vector. The matrix of observation-level moments has dimension \(400\times3\), with one row per observation. Set \(W_1=I_3\) and minimize
+\[
+  Q_1(\theta)=\bar m(\theta)^{\mathsf T}W_1\bar m(\theta).
+\]
+The estimates are \(\hat\beta_1=0.979688\) and \(\hat\gamma_1=1.995495\), with \(Q_1(\hat\theta_1)=6.024\times10^{-7}\). In column order, the three fitted moments are
+\[
+  \bar m(\hat\theta_1)\approx
+  \begin{pmatrix}
+    -1.5011\times10^{-6}\\
+    \phantom{-}7.4672\times10^{-5}\\
+    \phantom{-}7.7255\times10^{-4}
+  \end{pmatrix}.
+\]
+With three restrictions and two parameters, the model is overidentified. Finite-sample variation generally prevents a single pair from setting all three sample moments to zero. The identity weight chooses the pair that minimizes the sum of their squared deviations.
+
+\section*{Additional Exercise 2}
+
+Center each observation-level moment at its mean evaluated at the first-step estimate:
+\begin{align}
+  \widehat S_1
+  &= \frac{1}{T}\sum_{t=1}^{T}
+    \bigl[u_t(\hat\theta_1)-\bar m(\hat\theta_1)\bigr]
+    \bigl[u_t(\hat\theta_1)-\bar m(\hat\theta_1)\bigr]^{\mathsf T},\\
+  W_2 &= \widehat S_1^{-1},\\
+  \hat\theta_2
+  &= \arg\min_\theta Q_2(\theta),
+  \qquad Q_2(\theta)=\bar m(\theta)^{\mathsf T}W_2\bar m(\theta).
+\end{align}
+The simulated observations are independent, so the centered covariance uses only same-observation products. The second optimization holds \(W_2\) fixed and gives
+\[
+  \hat\beta_2=0.979719,
+  \qquad \hat\gamma_2=2.005763,
+  \qquad Q_2(\hat\theta_2)=0.000262775.
+\]
+
+\paragraph{What changes when the weights change?}
+With \(W_1=I_3\), a deviation of a given size receives the same penalty in each moment. The inverse covariance penalizes deviations more in directions where moment observations are less variable. It also accounts for correlation between the moments. The estimator can therefore accept a larger deviation in a noisy direction to reduce a smaller but more informative deviation elsewhere. The two reported objectives use different scales because the weight matrices differ.
+
+\section*{Additional Exercise 3}
+
+Let \(D=\left.\partial\bar m(\theta)/\partial\theta^{\mathsf T}\right|_{\hat\theta_2}\), a \(3\times2\) matrix. It measures how the three sample moments move when either parameter changes. The numerical calculation uses centered differences with step \(h=10^{-5}\). Let \(\widehat S_2\) be the centered covariance of \(u_t(\hat\theta_2)\). With \(W_2\) held fixed, the variance estimator is
+\begin{align}
+  A &= D^{\mathsf T}W_2D, &
+  B &= D^{\mathsf T}W_2\widehat S_2W_2D,\\
+  \widehat{\operatorname{Var}}(\hat\theta_2)
+    &= \frac{1}{T}A^{-1}BA^{-1}.
+\end{align}
+Taking square roots of the diagonal entries gives standard errors of \(0.002211\) for \(\hat\beta_2\) and \(0.169106\) for \(\hat\gamma_2\).
+
+The overidentification test uses the part of the weighted moment discrepancy that remains after fitting the two parameters.
+\[
+  J=T\,\bar m(\hat\theta_2)^{\mathsf T}W_2\bar m(\hat\theta_2)
+    =TQ_2(\hat\theta_2)=0.105110.
+\]
+Under the joint null, \(J\) has an asymptotic \(\chi^2\) distribution with \(3-2=1\) degree of freedom. The result is below the \(5\%\) critical value of \(3.84\), with \(p=0.745782\). We fail to reject the joint moment restrictions. In this sample, the additional moment is compatible with the model and the maintained restrictions.
+
+\paragraph{Source and computation.}
+The questions and reference values are from the FGV EESP masterclass \textit{Student Worksheet} for Practicum~1. Both figures and the results through Additional~1 use the supplied CSV and the practicum script in \texttt{1-source}. The two-step estimates, standard errors, and \(J\) statistic were computed separately in base R on the same CSV using the formulas above.
+
+\end{document}

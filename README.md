@@ -31,34 +31,34 @@ The [course materials site](https://comlabgames.com/FGV-2026/) was unavailable w
 | [`0-guidelines/`](0-guidelines/README.md) | Mission, project map, tools, and standards. |
 | [`0-bibliography/`](0-bibliography/bibliography.md) | Reading list with local PDFs, publication details, and source links. |
 | [`1-slides/`](1-slides/) | Twelve lecture decks and four practicum decks, organized by course day. |
-| [`2-exercises/0-input/`](2-exercises/0-input/) | Assignments and supporting materials in folders `01-praticum/` through `04-praticum/`. |
-| [`data/`](data/) | Received CSV files. |
-| [`2-exercises/0-examples/`](2-exercises/0-examples/) | Four R examples from the masterclass, with local data paths added where needed. |
-| [`2-exercises/1-source/`](2-exercises/1-source/) | Exercise solutions. |
-| [`2-exercises/2-output/`](2-exercises/2-output/) | Tables, figures, and other results that need to be saved. |
+| [`2-exercises/0-input/`](2-exercises/0-input/) | Assignments, starter scripts, and received CSV files in matching practicum folders. |
+| [`2-exercises/0-examples/`](2-exercises/0-examples/) | Four R examples from the masterclass, grouped by practicum with local data paths where needed. |
+| [`2-exercises/1-source/`](2-exercises/1-source/) | Exercise solutions grouped by practicum. |
+| [`2-exercises/2-output/`](2-exercises/2-output/) | The write-up, figures, and table fragments for each practicum share one output folder. |
 
-The [Problem Set 2](PS2.pdf) and [Lecture 11](Lecture_11.pdf) files at the project root support the study of dynamic games. Both are from Fabio Miessi Sanches's *Empirical Industrial Organization* course at FGV EESP.
+
+The [bibliography catalog](0-bibliography/bibliography.md#readings-from-the-slides) indexes references found in the lecture and practicum slides, with slide locations, local PDFs, version notes, and source links.
 
 ## Practicum 1
 
-*Estimating a Consumption Euler Equation* is the first practicum from the FGV EESP masterclass. The received `Practicum1_ContChoice` bundle contains the [student worksheet](2-exercises/0-input/01-praticum/Student_Worksheet.pdf), [starter scripts for R, Julia, and MATLAB](2-exercises/0-input/01-praticum/), and the [simulated data](data/ContinuousChoices_simulated.csv).
+*Estimating a Consumption Euler Equation* is the first practicum from the FGV EESP masterclass. The received `Practicum1_ContChoice` bundle contains the [student worksheet](2-exercises/0-input/01-praticum/Student_Worksheet.pdf), [starter scripts for R, Julia, and MATLAB](2-exercises/0-input/01-praticum/), and the [simulated data](2-exercises/0-input/01-praticum/ContinuousChoices_simulated.csv).
 
-The original starter scripts look for the CSV in the working directory. From the project root, run the R starter with:
+Run the original starter scripts from `2-exercises/0-input/01-praticum/` so they can find the CSV by filename. The Julia starter requires `CSV` and `DataFrames`. Run the completed R script from the project root to regenerate the two figures.
 
 ```sh
-(cd data && Rscript --vanilla ../2-exercises/0-input/01-praticum/ContinuousChoices_practicum_starter.R)
+Rscript --vanilla 2-exercises/1-source/01-praticum/ContinuousChoices_practicum_starter.R
 ```
 
-For Julia, use the same working directory and pass `../2-exercises/0-input/01-praticum/ContinuousChoices_practicum_starter.jl` to `julia` in an environment with `CSV` and `DataFrames` installed. For MATLAB, set the current folder to `data/`, run `addpath('../2-exercises/0-input/01-praticum')`, and then enter `ContinuousChoices_practicum_starter`.
+The [compiled write-up](2-exercises/2-output/01-praticum/01-practicum.pdf), [main TeX source](2-exercises/2-output/01-praticum/01-practicum.tex), figures, and [descriptive table source](2-exercises/2-output/01-praticum/exercise-01-descriptive-statistics.tex) share the same output folder. The TeX source lists the XeLaTeX build command.
 
 ## Running the R examples
 
 From the project root, pass the example script path to `Rscript --vanilla`.
 
 ```sh
-Rscript --vanilla 2-exercises/0-examples/BusEngineCCP_FGVEESP2026.R
+Rscript --vanilla 2-exercises/0-examples/02-praticum/BusEngineCCP_FGVEESP2026.R
 ```
 
-- `BusEngineCCP_FGVEESP2026.R` reads `BusEngineCCP_data.csv`. The received copy with the ` (1)` suffix has the same SHA-256 hash.
-- `ContinuousChoices_FGVEESP2026.R` uses four FRED series. The materials include `A794RX0Q048SBEA.csv` and `DTB3.csv`. To run locally, also save `DGS10.csv` and `CPIAUCSL.csv` in `2-exercises/0-input/data/`. With internet access, set `readLocal <- FALSE` to read all four series directly from FRED. [DGS10](https://fred.stlouisfed.org/series/DGS10) and [CPIAUCSL](https://fred.stlouisfed.org/series/CPIAUCSL)
+- `BusEngineCCP_FGVEESP2026.R` reads `BusEngineCCP_data.csv` from `2-exercises/0-input/02-praticum/`. The received copy with the ` (1)` suffix has the same SHA-256 hash.
+- `ContinuousChoices_FGVEESP2026.R` uses four FRED series. The materials include `A794RX0Q048SBEA.csv` in `03-praticum/` and `DTB3.csv` in `04-praticum/` under `2-exercises/0-input/`. For a local run, save the two missing series as `DGS10.csv` and `CPIAUCSL.csv` under `2-exercises/0-input/01-praticum/`. With internet access, set `readLocal <- FALSE` to read all four series directly from FRED. [DGS10](https://fred.stlouisfed.org/series/DGS10) and [CPIAUCSL](https://fred.stlouisfed.org/series/CPIAUCSL)
 - `DynamicGames_FGVEESP2026.R` and `MoralHazard_FGVEESP2026.R` simulate their own data.

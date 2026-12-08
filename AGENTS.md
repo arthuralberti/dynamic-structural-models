@@ -4,7 +4,7 @@ This project contains study materials and exercise solutions for the FGV EESP ma
 
 - Write all project documentation in English. Follow the [naming standard](0-guidelines/standards/file-naming.md) for files and directories.
 - Use the [project map](0-guidelines/mapping.md) and [standards index](0-guidelines/standards/README.md) when adding materials or solutions. Record the source of supplementary materials in the README.
-- Keep exercise inputs in `2-exercises/0-input/` and received data in `2-exercises/0-input/data/`. Preserve original inputs and document new data sources.
+- Keep exercise inputs and received data in the corresponding `DD-praticum/` folders under `2-exercises/0-input/`. Preserve original inputs and document new data sources.
 - Keep instructors' examples in `2-exercises/0-examples/` under their original names. Record their provenance and any local adaptations.
 - Keep solution code in `2-exercises/1-source/`. Write files only when needed, following the [output standard](0-guidelines/standards/outputs.md).
 - Use project-relative paths and set a seed for simulations. When changing a solution, run the documented command and check the expected results. Document any dependencies that must be obtained separately.
